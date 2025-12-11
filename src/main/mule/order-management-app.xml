@@ -48,7 +48,7 @@ output application/json
 output application/json
 ---
 {
-	"message" : "Satyam made some changes"
+	"message" : "Satyam made some changes."
 }]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
