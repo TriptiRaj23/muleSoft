@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="8dbf8632-009a-4ed2-9e11-4f6ef33d81e0" >
+		<http:listener-connection host="0.0.0.0" port="8082" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="3aef494f-79f8-4fc0-aead-464ed661fb1b" >
+		<db:generic-connection url="jdbc:postgresql://localhost:5432/BookMyShow" driverClassName="org.postgresql.Driver" user="postgres" password="postgres" />
+	</db:config>
+	<flow name="order-management-appFlow" doc:id="d2a45999-daab-40ea-84e5-045e243c1d20" >
+		<http:listener doc:name="Listener" doc:id="101f9b46-9d04-49f2-827b-4585cb9cb752" config-ref="HTTP_Listener_config" path="/bookTicket"/>
+		<db:insert doc:name="Insert" doc:id="e7f819d8-45ff-4679-a39a-37f09fcb8663" config-ref="Database_Config">
+			<db:sql ><![CDATA[INSERT INTO public."OrderManagementTable"(
+    "Cust_Name", "Cust_Id", "Movie_Id", "Movie_Name", "Movie_Time", "Movie_Price"
+) VALUES (:custName, :custId, :movieId, :movieName, :movieTime, :moviePrice);]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    custName: payload.customerName, 
+    custId: payload.customerId, 
+    movieId: payload.movieId, 
+    movieName: payload.movieName, 
+    movieTime: payload.movieTime, 
+    moviePrice: payload.moviePrice
+}]]]></db:input-parameters>
+		</db:insert>
+		<ee:transform doc:name="Transform Message" doc:id="d851bbb5-1766-4f62-9c87-0f140064c86f" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"Message" : "Movie ticket has been booked --"
+}
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="bf4b6954-b908-4ebe-811e-b5348403f04d" message="#[payload]"/>
+	</flow>
+</mule>
